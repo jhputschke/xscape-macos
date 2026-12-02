@@ -85,7 +85,7 @@ grep_log xscape_run_oo_workflow "iSS"
 echo "== X-SCAPE test XMLs ($TREE/config)"
 # the test XMLs this wheel runs; every other one stops at a check (module, input, tag,
 # LHAPDF6, automatic module setup off)
-RUNS=" brick_hybrid_hadronization DIS MUSIC OO_ISR_MatterLBT_iColored photoproduction twostagehydro jetscape_user "
+RUNS=" brick_hybrid_hadronization DIS MUSIC OO_ISR_MatterLBT_iColored photoproduction twostagehydro AuAu_2stage_MUSIC2_hadrons jetscape_user "
 mkdir -p "$OUT/xml"
 for x in $(cd "$TREE/config" && find . -name '*.xml' ! -name jetscape_main.xml ! -name 'HH_*' | sed 's#^\./##' | sort); do
   n=$(echo "$x" | tr / _ | sed 's/\.xml$//')
