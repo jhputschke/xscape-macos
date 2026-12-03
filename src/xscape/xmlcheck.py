@@ -3,10 +3,12 @@ The checks xscape-run and runJetscape make before X-SCAPE starts.
 
 * modules(): the modules a user XML makes X-SCAPE create, as JetScape::DetermineTaskListFromXML
   reads it, and what this wheel lacks of them (missing_modules()). The wheel is built without
-  ROOT, HepMC, SMASH, FreestreamMilne, CLVisc, IPGlasma and the FNO hydro, and X-SCAPE only
+  ROOT, HepMC, SMASH, CLVisc, IPGlasma and the FNO hydro (FreestreamMilne is in it from 1.7 on),
+  and X-SCAPE only
   warns when a module isn't there, then runs without it.
 * check_run() also refuses Pythia LHAPDF6 sets (PDF:pSet = LHAPDF6:...): the wheel's Pythia
-  has no LHAPDF6 plugin and crashes in its setup.
+  has no LHAPDF6 plugin and crashes in its setup; and an absolute <IS><initial_profile_path>
+  that is not a folder (run_xml.py checks only '../' paths).
 * automatic_setup(): False when the XML turns automatic module setup off. Such XMLs are
   written for C++ test programs that build their own pipeline; runJetscape runs no module
   with them and exits 0.
@@ -147,9 +149,18 @@ def check_run(user_xml: str, main_xml: str | None) -> list[str]:
     if gone:
         return [f"{user_xml} needs modules this xscape wheel does not have, and X-SCAPE "
                 "would only warn and run without them:\n    " + "\n    ".join(gone) +
-                "\nThe wheel is built without ROOT, HepMC, SMASH, FreestreamMilne, CLVisc, "
-                "IPGlasma and the FNO hydro. Remove these from the XML, or use a source "
+                "\nThe wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma and the "
+                "FNO hydro. Remove these from the XML, or use a source "
                 "build or the production container"]
+    # InitialFromFile's folder: run_xml.py checks only '../' paths, so an absolute one that
+    # isn't there (the test XMLs' /data) would get past it and stop X-SCAPE mid-setup
+    profiles = _text(ET.parse(user_xml).getroot(), "IS", "initial_profile_path")
+    if profiles:
+        folder = os.path.expanduser(profiles)
+        if os.path.isabs(folder) and not os.path.isdir(folder):
+            return [f"{user_xml} reads its initial state from <IS><initial_profile_path> "
+                    f"{profiles}, which is not a folder here (inputs with no file behind "
+                    "them). Set it to the folder with your initial profiles"]
     return []
 
 

@@ -8,8 +8,8 @@
 #    get_*.sh (which also download the EOS, iSS and LHAPDF data; a download whose archive is
 #    an error page stops it; iSS's NEoS4D delta-f tables are fetched here, checked against
 #    their checksums, as iSS's own script no longer gets them), then js-contrib and
-#    music4gpu moved to JS_CONTRIB_REF / MUSIC4GPU_REF; iSS and 3dMCGlauber checked against
-#    ISS_REF / GLAUBER_REF; the LBT tables at LBT_TABLES_COMMIT (for their checksums)
+#    music4gpu moved to JS_CONTRIB_REF / MUSIC4GPU_REF; iSS, 3dMCGlauber and freestream-milne
+#    checked against ISS_REF / GLAUBER_REF / FREESTREAM_REF; the LBT tables at LBT_TABLES_COMMIT (for their checksums)
 #    and refuses js-contrib example XMLs with tags X-SCAPE's main XML lacks (runJetscape would
 #    stop on them: the two pins must move together, e.g. multi_hard's <extraHard>)
 # 3. build_wheel.sh on that tree -> dist/
@@ -57,6 +57,7 @@ else
     cd "$EP"
     bash get_iSS.sh > "$SRC/get_iSS.log" 2>&1
     bash get_3dglauber.sh > "$SRC/get_3dglauber.log" 2>&1
+    bash get_freestream-milne.sh > "$SRC/get_freestream-milne.log" 2>&1
     bash get_music4gpu.sh > "$SRC/get_music4gpu.log" 2>&1
     bash get_js_contrib.sh > "$SRC/get_js_contrib.log" 2>&1
   )
@@ -85,7 +86,8 @@ move_to "$EP/js-contrib" "$JS_CONTRIB_REF"
 move_to "$EP/music4gpu" "$MUSIC4GPU_REF"
 for pair in ". $XSCAPE_REF" "external_packages/js-contrib $JS_CONTRIB_REF" \
             "external_packages/music4gpu $MUSIC4GPU_REF" "external_packages/iSS $ISS_REF" \
-            "external_packages/3dMCGlauber $GLAUBER_REF"; do
+            "external_packages/3dMCGlauber $GLAUBER_REF" \
+            "external_packages/freestream-milne $FREESTREAM_REF"; do
   set -- $pair
   have=$(git -C "$X/$1" rev-parse HEAD)
   [ "$have" = "$2" ] || { echo "$1 is at $have, pins.env says $2" >&2; exit 1; }
@@ -116,7 +118,7 @@ print("all tags known")
 LBT=$SRC/LBT-tables
 [ -d "$LBT" ] || "$PYTHON_BIN" "$HERE/src/xscape/lbt.py" "$LBT" "$LBT_TABLES_COMMIT"
 for d in . external_packages/js-contrib external_packages/music4gpu external_packages/iSS \
-         external_packages/3dMCGlauber; do
+         external_packages/3dMCGlauber external_packages/freestream-milne; do
   echo "$d $(git -C "$X/$d" rev-parse HEAD)"
 done
 
@@ -146,7 +148,7 @@ JV=$(sed -n 's/.*JetScapeVersion = "\([^"]*\)".*/\1/p' "$X/src/framework/Version
   fi
   echo "Step-by-step guide: https://github.com/jhputschke/xscape-macos#readme"
   echo
-  echo "Components: X-SCAPE $XV (JETSCAPE $JV), branch contrib at ${XSCAPE_REF:0:8}; pyjetscape $PYJETSCAPE_VERSION (js-contrib ${JS_CONTRIB_REF:0:7}); MUSIC4GPU ${MUSIC4GPU_REF:0:7}; iSS ${ISS_REF:0:7}; 3dMCGlauber ${GLAUBER_REF:0:7}; LBT tables ${LBT_TABLES_COMMIT:0:7}."
+  echo "Components: X-SCAPE $XV (JETSCAPE $JV), branch contrib at ${XSCAPE_REF:0:8}; pyjetscape $PYJETSCAPE_VERSION (js-contrib ${JS_CONTRIB_REF:0:7}); MUSIC4GPU ${MUSIC4GPU_REF:0:7}; iSS ${ISS_REF:0:7}; 3dMCGlauber ${GLAUBER_REF:0:7}; freestream-milne ${FREESTREAM_REF:0:7}; LBT tables ${LBT_TABLES_COMMIT:0:7}."
   echo
   echo '```bash'
   echo "curl -LO https://github.com/$REPO/releases/download/$TAG/xscape-$XSCAPE_VERSION-$PYTAG.lock.txt"
