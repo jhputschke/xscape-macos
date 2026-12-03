@@ -4,11 +4,12 @@
 #   XSCAPE_SRC=~/JetScape/X-SCAPE ./build_wheel.sh
 #
 # XSCAPE_SRC: an X-SCAPE checkout with its external_packages fetched (get_*.sh), js-contrib
-# included.  LBT_TABLES_DIR: the LBT tables the checksums come from (default: the checkout's).  The checkout is built in build/cmake (its own build_* trees are not touched;
+# and freestream-milne included.  LBT_TABLES_DIR: the LBT tables the checksums come from (default: the checkout's).  The checkout is built in build/cmake (its own build_* trees are not touched;
 # PyJetscape's core goes to build/cmake/pyjetscape, not into the checkout).  Steps:
-#   1. CMake: USE_METAL, USE_ROOT=OFF, macOS $MACOSX_DEPLOYMENT_TARGET, PyJetscape
+#   1. CMake: USE_METAL, USE_ROOT=OFF, USE_FREESTREAM (2+1D: TRENTo + free streaming + MUSIC),
+#      macOS $MACOSX_DEPLOYMENT_TARGET, PyJetscape
 #   2. cmake --install --component xscape_runtime into build/stage/xscape
-#   3. the xscape package, Pythia's xmldoc + pdfdata, the examples, BUILD_INFO.txt,
+#   3. the xscape package, freestream_input, Pythia's xmldoc + pdfdata, the examples, BUILD_INFO.txt,
 #      the LBT tables' checksums
 #   4. wheel pack, then delocate-wheel (the Homebrew libraries into the wheel)
 #   5. the pyjetscape wheel (pure Python, from js-contrib)
@@ -38,6 +39,8 @@ JOBS=${JOBS:-$(sysctl -n hw.ncpu)}
 
 say() { printf '\n== %s\n' "$*"; }
 
+[ -f "$XSCAPE_SRC/external_packages/freestream-milne/src/FreestreamMilne.cpp" ] \
+  || { echo "$XSCAPE_SRC/external_packages/freestream-milne is missing: run get_freestream-milne.sh" >&2; exit 1; }
 pyver=$("$PYTHON_BIN" -c 'import sys; print("%d.%d" % sys.version_info[:2])')
 [ "$pyver" = "$PYTHON_VERSION" ] || { echo "PYTHON_BIN is Python $pyver, need $PYTHON_VERSION" >&2; exit 1; }
 # pyjetscape's version.  js-contrib from 905aae0 on takes it from its release tag vX.Y
@@ -71,7 +74,7 @@ if [ -f "$BUILD/CMakeCache.txt" ] && ! grep -qx "CMAKE_HOME_DIRECTORY:INTERNAL=$
 fi
 cmake -S "$XSCAPE_SRC" -B "$BUILD" -Wno-dev \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" \
-  -DUSE_METAL=ON -DUSE_ROOT=OFF -DUSE_MUSIC=ON -DUSE_ISS=ON -DUSE_3DGlauber=ON \
+  -DUSE_METAL=ON -DUSE_ROOT=OFF -DUSE_MUSIC=ON -DUSE_ISS=ON -DUSE_3DGlauber=ON -DUSE_FREESTREAM=ON \
   -DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON -DUSE_JS_FNO_HYDRO=OFF -DUSE_SMASH=OFF \
   -DPython3_EXECUTABLE="$(command -v "$PYTHON_BIN")" \
   -DPYJETSCAPE_CORE_OUTPUT_DIR="$BUILD/pyjetscape" -DPYJETSCAPE_INSTALL_DIR=. \
@@ -94,6 +97,13 @@ for f in iSS_tables/deltaf_tables/urqmd/NEoS4D_22mom_deltafCoeff.bin \
          EOS/hotQCD/hrg_hotqcd_eos_binary.dat; do
   [ -s "$TREE/$f" ] || { echo "$TREE/$f is missing: a download of get_*.sh failed" >&2; exit 1; }
 done
+# freestream-milne's input file: FreestreamMilne reads ./freestream_input and silently takes
+# built-in defaults without it; run_in_workdir.sh and jetscape.workdir link it from the data
+# folder into each job's directory.  X-SCAPE's install rules don't ship it (only its build
+# tree gets a copy), so it is added here.
+if [ ! -s "$TREE/freestream_input" ]; then
+  cp "$XSCAPE_SRC/examples/test_freestream_files/freestream_input" "$TREE/freestream_input"
+fi
 
 say "3. package, Pythia data, examples, utils, BUILD_INFO.txt"
 cp "$HERE"/src/xscape/*.py "$PKG/"
@@ -116,14 +126,14 @@ fi
 {
   echo "# xscape $XSCAPE_VERSION, built $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(hostname -s)"
   for d in . external_packages/music4gpu external_packages/iSS external_packages/3dMCGlauber \
-           external_packages/js-contrib; do
+           external_packages/freestream-milne external_packages/js-contrib; do
     echo "$d $(git -C "$XSCAPE_SRC/$d" rev-parse HEAD) $(git -C "$XSCAPE_SRC/$d" status --porcelain --untracked-files=no | wc -l | tr -d ' ') modified"
   done
   echo "LBT-tables $LBT_TABLES_COMMIT (not in the wheel: xscape-fetch-data lbt)"
   echo "macOS $(sw_vers -productVersion), $(xcodebuild -version | tr '\n' ' ')"
   echo "deployment target $MACOSX_DEPLOYMENT_TARGET, Python $("$PYTHON_BIN" -V 2>&1 | cut -d' ' -f2)"
   echo "Homebrew: $(brew list --versions gsl boost hdf5 pythia libomp | tr '\n' ' ')"
-  echo "MUSIC music4gpu (Metal), USE_ROOT=OFF"
+  echo "MUSIC music4gpu (Metal), USE_FREESTREAM=ON, USE_ROOT=OFF"
 } > "$TREE/BUILD_INFO.txt"
 cat "$TREE/BUILD_INFO.txt"
 (cd "${LBT_TABLES_DIR:-$XSCAPE_SRC/external_packages/LBT-tables}" && find . -type f ! -name '.*' | sed 's|^\./||' | sort \
@@ -182,7 +192,7 @@ rm -rf "$HERE/build/pyjetscape_src"; mkdir -p "$HERE/build/pyjetscape_src"
 # take): fix the version (ignored by an older js-contrib with a fixed version)
 SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYJETSCAPE=$PYJETSCAPE_VERSION \
   "$UV" build --wheel --out-dir "$DIST" "$HERE/build/pyjetscape_src" > "$HERE/build/pyjetscape_build.log" 2>&1
-unzip -Z1 "$DIST"/pyjetscape-*.whl | grep -q "^pyjetscape-$PYJETSCAPE_VERSION.dist-info/" \
+unzip -Z1 "$DIST"/pyjetscape-*.whl | grep "^pyjetscape-$PYJETSCAPE_VERSION.dist-info/" > /dev/null \
   || { echo "the pyjetscape wheel is not version $PYJETSCAPE_VERSION: $(ls "$DIST"/pyjetscape-*.whl)" >&2; exit 1; }
 # (the type stub pyjetscape_core.pyi belongs in it; a compiled module must not)
 if unzip -Z1 "$DIST"/pyjetscape-*.whl | grep -E '\.(so|dylib)$' > /dev/null; then

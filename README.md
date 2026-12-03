@@ -287,7 +287,7 @@ Before anything runs, `xscape-run` checks the XML and stops (exit status 3, noth
 
 | it reports | because |
 |---|---|
-| `needs modules this xscape wheel does not have` | the XML asks for ROOT writers, HepMC, SMASH, FreestreamMilne, CLVisc or IPGlasma, which the wheel is built without; X-SCAPE would only warn and run without them |
+| `needs modules this xscape wheel does not have` | the XML asks for ROOT writers, HepMC, SMASH, CLVisc or IPGlasma, which the wheel is built without; X-SCAPE would only warn and run without them |
 | `turns automatic module setup off` | the XML is written for a C++ test program that builds its own pipeline; `runJetscape` would run nothing |
 | `asks Pythia for LHAPDF6 sets` | the wheel's Pythia has no LHAPDF6 plugin and would crash |
 | `tags of ... that the main XML ... lacks` | a misspelled tag, or an XML newer than this X-SCAPE (e.g. `<extraHard>` in an environment older than 0.2.0) |
@@ -474,7 +474,7 @@ It opens in your browser. The notebooks run with the environment's Python ("Pyth
 
 ## What runs with the wheel
 
-The wheel is built without ROOT, HepMC, SMASH, FreestreamMilne, CLVisc, IPGlasma, the FNO
+The wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma, the FNO
 hydro (torch), LHAPDF6 for Pythia, Martini's data and X-SCAPE's test hydro files. What needs
 them stops with a message naming what is missing; for those, use a source build or the
 production container.
@@ -483,10 +483,10 @@ production container.
 
 | | XMLs |
 |---|---|
-| run | `jetscape_user.xml`, `_brick_hybrid_hadronization`, `_DIS`, `_MUSIC`, `_OO_ISR_MatterLBT_iColored`, `_photoproduction`, `_twostagehydro` |
-| stop: module not in the wheel | `_rMatterLbt`, `_root_test` (the HepMC writer: X-SCAPE would skip it without a word; `-f` runs them without it); `BulkFastTest/*` (3), `_dAu3d` (ROOT bulk writer); `_3DGlauber_MUSIC_iSS_SMASH_test`, `_test_smash_RC1_1` (SMASH); `_AA_dukeTune`, `_AA_dukeTune_InitialFromFile`, `_FSFileTest`, `_sims` (FreestreamMilne); `jetscape_clvisc` (CLVisc); `_IPGlasmaMUSIC` (IPGlasma) |
+| run | `jetscape_user.xml`, `_brick_hybrid_hadronization`, `_DIS`, `_MUSIC`, `_OO_ISR_MatterLBT_iColored`, `_photoproduction`, `_twostagehydro`, `_FSFileTest` (TRENTo + free streaming + MUSIC, from 1.7 on) |
+| stop: module not in the wheel | `_rMatterLbt`, `_root_test` (the HepMC writer: X-SCAPE would skip it without a word; `-f` runs them without it); `BulkFastTest/*` (3), `_dAu3d` (ROOT bulk writer); `_3DGlauber_MUSIC_iSS_SMASH_test`, `_test_smash_RC1_1`, `_AA_dukeTune`, `_sims` (SMASH); `jetscape_clvisc` (CLVisc); `_IPGlasmaMUSIC` (IPGlasma) |
 | stop: automatic module setup off (for C++ test programs) | `FVvsMUSIC/*` (3), `_iMATTERMCGlauber*` (3), `_MUSICMainClockTest`, `_SMASHInitialCondition`, `_SMASHNucleusTest`, `_test` |
-| stop: input not shipped | `_HydroFile`, `_PbPb_hard_nPDF` (`../examples/test_hydro_files`) |
+| stop: input not shipped | `_HydroFile`, `_PbPb_hard_nPDF` (`../examples/test_hydro_files`); `_AA_dukeTune_InitialFromFile` (`/data`) |
 | stop: tag unknown to X-SCAPE | `_MCGlauberMUSIC`, `3D/*` (2): `<nEvents_MCGla>` is in no main XML |
 | stop: LHAPDF6 | `_nPDF_test` |
 

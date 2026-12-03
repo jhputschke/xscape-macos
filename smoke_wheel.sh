@@ -85,7 +85,7 @@ grep_log xscape_run_oo_workflow "iSS"
 echo "== X-SCAPE test XMLs ($TREE/config)"
 # the test XMLs this wheel runs; every other one stops at a check (module, input, tag,
 # LHAPDF6, automatic module setup off)
-RUNS=" brick_hybrid_hadronization DIS MUSIC OO_ISR_MatterLBT_iColored photoproduction twostagehydro AuAu_2stage_MUSIC2_hadrons jetscape_user "
+RUNS=" brick_hybrid_hadronization DIS MUSIC OO_ISR_MatterLBT_iColored photoproduction twostagehydro AuAu_2stage_MUSIC2_hadrons FSFileTest jetscape_user "
 mkdir -p "$OUT/xml"
 for x in $(cd "$TREE/config" && find . -name '*.xml' ! -name jetscape_main.xml ! -name 'HH_*' | sed 's#^\./##' | sort); do
   n=$(echo "$x" | tr / _ | sed 's/\.xml$//')
@@ -114,6 +114,9 @@ J=$EX/prod_AuAu_0_10_jet
 check auau_extra_hard 0 "$J" python run_prod_jet.py --events 1 --seed 1 --extra-hard --hadrons-only \
   --outdir "$O/auau_extra" --seed-registry none
 grep_log auau_extra_hard "extra scattering"
+# 2+1D: TRENTo + free streaming (on the GPU) + MUSIC (USE_FREESTREAM, from 1.7 on)
+check auau_2d_fs_gpu 0 "$J" python run_prod_jet_single.py --events 1 --seed 1 \
+  --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --outdir "$O/auau_2d" --seed-registry none
 check nene_5360_extra_hard 0 "$J" python run_prod_jet.py --events 1 --seed 1 \
   --user-xml ../config/NeNe_5360_jet.xml --grid ../config/grid_oo.yaml --extra-hard --hadrons-only \
   --outdir "$O/nene" --out NeNe_5360_seed0001.h5 --seed-registry none
