@@ -35,7 +35,15 @@ Contents: [Get started](#get-started) · [The rules](#the-rules) ·
 
 **Prerequisites.** A Mac with Apple Silicon (M1 or later) on **macOS 26** or later
 ( → About This Mac), about 3 GB of disk (1 GB of it uv's download cache, `uv cache clean`), internet for the installation. Not needed: Xcode,
-Homebrew, conda, Docker, git, an Apple developer account.
+Homebrew, conda, Docker, an Apple developer account. `git` (for the analyses) comes with
+Apple's Command Line Tools, which macOS offers to install the first time; §3 has a download
+without it.
+
+**Pasting into the Terminal.** The commands here carry comments (`# ...`). zsh, the Mac's
+shell, hands a pasted comment on to the command unless its option `interactivecomments` is on
+(`git clone` then stops with `zsh: number expected`). The blocks start with
+`setopt interactivecomments`, for the Terminal window; for every new window, once:
+`echo 'setopt interactivecomments' >> ~/.zshrc`.
 
 ### One command
 
@@ -53,6 +61,7 @@ and the line that activates the environment. Then, line by line, the analyses
 analysis:
 
 ```bash
+setopt interactivecomments
 source ~/.venvs/xscape-1.9/bin/activate       # the line it printed; in every new Terminal window
 git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # the analyses (once)
 xscape-examples ~/xscape/examples
@@ -573,6 +582,7 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 | symptom | cause, fix |
 |---|---|
 | `zsh: command not found: uv` | open a new Terminal window, or `source ~/.local/bin/env` |
+| `zsh: number expected`, `zsh: no matches found: (...)`, `fatal: Too many arguments`, `unrecognized arguments: # ...` after pasting a command with a comment | zsh, the Mac's shell, passes a pasted `# ...` on to the command: `setopt interactivecomments`, then paste again (`echo 'setopt interactivecomments' >> ~/.zshrc` keeps it for new windows) |
 | `install.sh: this shell runs under Rosetta (x86_64)` | the Terminal is set to open using Rosetta: Finder → Applications → Utilities → Terminal → Get Info → untick "Open using Rosetta" |
 | `install.sh: ... exists but is no environment` | `--venv` names a directory that is not an environment: another directory, or `--force` to replace it |
 | `... has no wheels with a matching platform tag` | the Mac runs macOS older than 26, or has an Intel processor: update macOS; Intel Macs are not supported |
