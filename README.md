@@ -39,11 +39,12 @@ Homebrew, conda, Docker, an Apple developer account. `git` (for the analyses) co
 Apple's Command Line Tools, which macOS offers to install the first time; §3 has a download
 without it.
 
-**Pasting into the Terminal.** The commands here carry comments (`# ...`). zsh, the Mac's
-shell, hands a pasted comment on to the command unless its option `interactivecomments` is on
-(`git clone` then stops with `zsh: number expected`). The blocks start with
-`setopt interactivecomments`, for the Terminal window; for every new window, once:
-`echo 'setopt interactivecomments' >> ~/.zshrc`.
+**Pasting into the Terminal.** Most commands here carry comments (`# ...`). zsh, the Mac's
+shell, hands a pasted comment on to the command unless its option `interactivecomments` is on:
+a pasted block then stops with `zsh: number expected` and runs nothing. Turn it on once,
+`echo 'setopt interactivecomments' >> ~/.zshrc`, and open a new Terminal window (for the window
+you are in, paste `setopt interactivecomments` on its own: as the first line of a block it comes
+too late). The installation and first-event lines below have no comments.
 
 ### One command
 
@@ -61,13 +62,15 @@ and the line that activates the environment. Then, line by line, the analyses
 analysis:
 
 ```bash
-setopt interactivecomments
-source ~/.venvs/xscape-1.9/bin/activate       # the line it printed; in every new Terminal window
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # the analyses (once)
+source ~/.venvs/xscape-1.9/bin/activate
+git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
 xscape-examples ~/xscape/examples
 cd ~/xscape/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
 cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo
 ```
+
+The `source` line is the one the script printed; it is needed in every new Terminal window. The
+clone of the analyses is needed once.
 
 Options go after `sh -s --`, e.g.
 `curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh -s -- --version 1.9 --examples ~/xscape/examples`:
@@ -167,11 +170,11 @@ python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
 [js-analysis](https://github.com/jhputschke/js-analysis) (§3); clone it next to the examples:
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # once
+git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
 cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo
 ```
 
-The same event from its XML alone, without Python: `xscape-run -w ~/xscape/runs/oo -u
+The clone is needed once. The same event from its XML alone, without Python: `xscape-run -w ~/xscape/runs/oo -u
 ~/xscape/examples/pythonic/oo_workflow.xml` (section [2.2](#22-one-xml-xscape-run)).
 
 `xscape-utils ~/xscape/utils` copies js-contrib's tools (`jobmon.py`, `prodwizard.py`,
@@ -582,7 +585,7 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 | symptom | cause, fix |
 |---|---|
 | `zsh: command not found: uv` | open a new Terminal window, or `source ~/.local/bin/env` |
-| `zsh: number expected`, `zsh: no matches found: (...)`, `fatal: Too many arguments`, `unrecognized arguments: # ...` after pasting a command with a comment | zsh, the Mac's shell, passes a pasted `# ...` on to the command: `setopt interactivecomments`, then paste again (`echo 'setopt interactivecomments' >> ~/.zshrc` keeps it for new windows) |
+| `zsh: number expected`, `zsh: no matches found: (...)`, `fatal: Too many arguments`, `unrecognized arguments: # ...` after pasting a command with a comment | zsh, the Mac's shell, passes a pasted `# ...` on to the command: paste `setopt interactivecomments` on its own, then the block again (as the first line of the block it comes too late); for every new window, once: `echo 'setopt interactivecomments' >> ~/.zshrc` |
 | `install.sh: this shell runs under Rosetta (x86_64)` | the Terminal is set to open using Rosetta: Finder → Applications → Utilities → Terminal → Get Info → untick "Open using Rosetta" |
 | `install.sh: ... exists but is no environment` | `--venv` names a directory that is not an environment: another directory, or `--force` to replace it |
 | `... has no wheels with a matching platform tag` | the Mac runs macOS older than 26, or has an Intel processor: update macOS; Intel Macs are not supported |
